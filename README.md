@@ -1,0 +1,2 @@
+# Airline-Management-System-and-Passenger-Data-Analysis
+A web-based Airline Management System developed by Python Flask and MongoDB to manage airline data of passenger and flight operations, with Twilio API integration for notifications.An interactive BI dashboard for analyzing airline passenger data, customer satisfaction, travel patterns, and key performance indicators to generate meaningful insights.
