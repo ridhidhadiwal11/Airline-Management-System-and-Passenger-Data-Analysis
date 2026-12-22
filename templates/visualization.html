@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visualization</title>
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #f8f9fa;
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+        h2 {
+            margin-bottom: 20px;
+        }
+        .chart-container {
+            margin: 20px;
+            width: 45%; /* General width for charts */
+            max-width: 600px; /* Limit the max width for better control */
+        }
+        .flex-container {
+            display: flex;
+            justify-content: space-between; /* Space out the items */
+            width: 100%; /* Full width of the parent container */
+            flex-wrap: wrap; /* Allow wrapping on smaller screens */
+        }
+        .pie-container {
+            display: flex; /* Align pie charts next to each other */
+            justify-content: space-between;
+            width: 100%; /* Full width of the parent container */
+            margin-bottom: 20px;
+        }
+        .gender-container, .nationality-container {
+            height: 300px; /* Specific height for pie charts */
+            width: 45%; /* Width for pie charts */
+        }
+        .line-container, .age-container {
+            height: 400px; /* Specific height for line and bar charts */
+            width: 45%; /* Set width to have them side by side */
+        }
+        canvas {
+            width: 100% !important; /* Ensure the canvas takes full width of its container */
+            height: auto !important; /* Maintain aspect ratio */
+        }
+    </style>
+</head>
+<body>
+    <h2>Passenger Data Visualizations</h2>
+
+    <!-- Flex container for bar and line chart -->
+    <div class="flex-container">
+        <div class="chart-container age-container">
+            <h3>Age Distribution</h3>
+            <canvas id="ageChart"></canvas>
+        </div>
+
+        <div class="chart-container line-container">
+            <h3>Monthly Passenger Counts</h3>
+            <canvas id="lineChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Flex container for pie charts -->
+    <div class="pie-container">
+        <div class="chart-container gender-container">
+            <h3>Gender Distribution</h3>
+            <canvas id="genderChart"></canvas>
+        </div>
+
+        <div class="chart-container nationality-container">
+            <h3>Nationality Distribution</h3>
+            <canvas id="nationalityChart"></canvas>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        var data = {{ data | tojson }}; // Assuming you have passenger data in this variable
+        
+        // Age Distribution
+        var ages = data.map(d => d.Age);
+        var ageCounts = {};
+
+        ages.forEach(age => {
+            ageCounts[age] = (ageCounts[age] || 0) + 1;
+        });
+
+        var ageLabels = Object.keys(ageCounts);
+        var ageData = Object.values(ageCounts);
+
+        var ageCtx = document.getElementById('ageChart').getContext('2d');
+        var ageChart = new Chart(ageCtx, {
+            type: 'bar',
+            data: {
+                labels: ageLabels,
+                datasets: [{
+                    label: 'Number of Passengers',
+                    data: ageData,
+                    backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                    borderColor: 'rgba(75, 192, 192, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+
+       // Gender Distribution
+var genderCounts = data.reduce((acc, passenger) => {
+    acc[passenger.Gender] = (acc[passenger.Gender] || 0) + 1;
+    return acc;
+}, {});
+
+var genderLabels = Object.keys(genderCounts);
+var genderData = Object.values(genderCounts);
+
+// Set color specifically for Male (blue) and Female (pink)
+var genderColors = genderLabels.map(gender => {
+    if (gender.toLowerCase() === 'male') {
+        return 'rgba(54, 162, 235, 0.6)'; // Blue for Male
+    } else if (gender.toLowerCase() === 'female') {
+        return 'rgba(255, 99, 132, 0.6)'; // Pink for Female
+    } else {
+        return 'rgba(201, 203, 207, 0.6)'; // Grey for others, if any
+    }
+});
+
+var genderCtx = document.getElementById('genderChart').getContext('2d');
+var genderChart = new Chart(genderCtx, {
+    type: 'doughnut',
+    data: {
+        labels: genderLabels,
+        datasets: [{
+            label: 'Gender Distribution',
+            data: genderData,
+            backgroundColor: genderColors, // Use the updated color array
+            borderColor: genderColors.map(color => color.replace('0.6', '1')), // Darker border
+            borderWidth: 2
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: {
+            legend: {
+                position: 'top'
+            }
+        }
+    }
+});
+
+
+        // Nationality Distribution
+        var nationalityCounts = data.reduce((acc, passenger) => {
+            acc[passenger.Nationality] = (acc[passenger.Nationality] || 0) + 1;
+            return acc;
+        }, {});
+
+        var nationalityLabels = Object.keys(nationalityCounts);
+        var nationalityData = Object.values(nationalityCounts);
+
+        // Generate different colors for each nationality
+        var nationalityColors = nationalityLabels.map((label, index) => {
+            return `hsl(${(index * 360 / nationalityLabels.length)}, 70%, 50%)`; // Generating colors using HSL
+        });
+
+        var nationalityCtx = document.getElementById('nationalityChart').getContext('2d');
+        var nationalityChart = new Chart(nationalityCtx, {
+            type: 'pie',
+            data: {
+                labels: nationalityLabels,
+                datasets: [{
+                    label: 'Nationality Distribution',
+                    data: nationalityData,
+                    backgroundColor: nationalityColors,
+                    borderColor: nationalityColors.map(color => color.replace('50%)', '90%)')),
+                    borderWidth: 2 // Thickness of the border
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true
+            }
+        });
+
+        // Monthly Passenger Counts (Line Chart)
+        // Sample data (replace this with your actual data)
+        var months = ['January', 'February', 'March', 'April', 'May', 'June'];
+        var passengerCounts = [50, 70, 60, 80, 90, 100]; // Example data
+
+        var lineCtx = document.getElementById('lineChart').getContext('2d');
+        var lineChart = new Chart(lineCtx, {
+            type: 'line',
+            data: {
+                labels: months,
+                datasets: [{
+                    label: 'Monthly Passenger Counts',
+                    data: passengerCounts,
+                    borderColor: 'rgba(75, 192, 192, 1)',
+                    backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                    borderWidth: 2,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

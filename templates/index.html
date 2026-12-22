@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Airline Data</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+</head>
+<body>
+    <div class="container mt-5">
+        <h2 class="text-center">Airline Data</h2>
+
+        <!-- Flash message section -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="alert-container">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <!-- Search Form -->
+        <form method="GET" action="/" class="mb-3">
+            <div class="row">
+                <div class="col-md-4">
+                    <select class="form-select" name="column" required>
+                        <option value="">Select Column</option>
+                        <option value="First Name" {% if search_column == 'First Name' %}selected{% endif %}>First Name</option>
+                        <option value="Last Name" {% if search_column == 'Last Name' %}selected{% endif %}>Last Name</option>
+                        <option value="Airport Name" {% if search_column == 'Airport Name' %}selected{% endif %}>Airport Name</option>
+                        <option value="Pilot Name" {% if search_column == 'Pilot Name' %}selected{% endif %}>Pilot Name</option>
+                        <option value="Nationality" {% if search_column == 'Nationality' %}selected{% endif %}>Nationality</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <input type="text" class="form-control" name="search" placeholder="Enter value to search" value="{{ search_value }}">
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary">Search</button>
+                </div>
+                <div class="col-md-2">
+                    <!-- Button for Visualization -->
+                    <a href="{{ url_for('visualize', column=search_column, search=search_value) }}" class="btn btn-success">Visualize Data</a>
+                </div>
+            </div>
+        </form>
+
+        <!-- Table of Search Results -->
+        <table class="table table-bordered table-striped">
+            <thead>
+                <tr>
+                    <th>Passenger ID</th>
+                    <th>First Name</th>
+                    <th>Last Name</th>
+                    <th>Gender</th>
+                    <th>Age</th>
+                    <th>Nationality</th>
+                    <th>Airport Name</th>
+                    <th>Country Name</th>
+                    <th>Actions</th> <!-- New column for Actions -->
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in data %}
+                <tr>
+                    <td>{{ row['Passenger ID'] }}</td>
+                    <td>{{ row['First Name'] }}</td>
+                    <td>{{ row['Last Name'] }}</td>
+                    <td>{{ row['Gender'] }}</td>
+                    <td>{{ row['Age'] }}</td>
+                    <td>{{ row['Nationality'] }}</td>
+                    <td>{{ row['Airport Name'] }}</td>
+                    <td>{{ row['Country Name'] }}</td>
+                    <td>
+                        <!-- Form for sending SMS -->
+                        <form action="{{ url_for('send_notification') }}" method="POST">
+                            <input type="hidden" name="passenger_id" value="{{ row['Passenger ID'] }}">
+                            <input type="hidden" name="first_name" value="{{ row['First Name'] }}">
+                            <input type="hidden" name="last_name" value="{{ row['Last Name'] }}">
+                            <input type="hidden" name="gender" value="{{ row['Gender'] }}">
+                            <input type="hidden" name="age" value="{{ row['Age'] }}">
+                            <input type="hidden" name="nationality" value="{{ row['Nationality'] }}">
+                            <input type="hidden" name="airport_name" value="{{ row['Airport Name'] }}">
+                            <button type="submit" class="btn btn-outline-info">Send Notification</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Pagination controls -->
+        <nav aria-label="Page navigation">
+            <ul class="pagination justify-content-center">
+                <!-- Previous button, disabled when on the first page -->
+                <li class="page-item {% if page <= 1 %}disabled{% endif %}">
+                    <a class="page-link" href="{{ url_for('index', page=page-1, column=search_column, search=search_value) }}" aria-label="Previous">
+                        <span aria-hidden="true">&laquo;</span>
+                    </a>
+                </li>
+
+                <!-- Page number indicator -->
+                <li class="page-item active">
+                    <span class="page-link">
+                        Page {{ page }}
+                    </span>
+                </li>
+
+                <!-- Next button, disabled when on the last page (total_pages) -->
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('index', page=page+1, column=search_column, search=search_value) }}" aria-label="Next">
+                        <span aria-hidden="true">&raquo;</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+
+    <!-- Bootstrap JS for alert dismiss functionality -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
